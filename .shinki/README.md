@@ -77,7 +77,20 @@ coordinator's exclusive file handle. No publish workflow is included.
 ## Distribution restrictions
 
 GPL v2 text is included in the source, libai5 and nulib. Preserve individual
-file grants. Retain upstream font licenses. Confirm the redistribution terms
-of wine_tahoma.ttf, the exact FFmpeg configuration, all native dependencies
-and corresponding source before considering a public release. Local packages
+file grants. The adaptation adds source only. The upstream DotGothic16 and
+Noto Sans JP files carry SIL OFL 1.1 notices. Kosugi carries Apache 2.0.
+The unchanged wine_tahoma.ttf identifies Larry Snyder (2004), based on
+Bitstream Vera Sans (2003), and grants LGPL 2.1 or later in its name table.
+See fonts/wine_tahoma.license and the Wine font source reference
+https://github.com/wine-mirror/wine/blob/master/fonts/tahoma.sfd.
+Confirm the matching source revision and font notices before binary distribution.
+
+No SDL, FFmpeg, libsndfile or other built dependencies are uploaded.
+Audit exact codec options, transitive licenses, source and relinking
+obligations for each binary package before distribution. Local packages
 are for validation only. They have no signed-input receipts or release approval.
+
+The MSVC x64 DLL and separate GNU worker passed installation and selection
+with Manager candidate 8c79c44e. Linux built under WSL only. Android and
+Web have partial compilation evidence only. No game was tested. See
+[coverage.md](coverage.md) and [portable.md](portable.md) for details.
