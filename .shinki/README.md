@@ -66,10 +66,9 @@ coordinator's exclusive file handle. No publish workflow is included.
   from this checkout with the library path. sdl-check.c links hooks.c and
   SDL2 with dummy audio/video. lease-check.cpp exercises ownership without
   game data. These are isolated interface tests.
-* Web v3 needs a cooperative pump or continuation-backed runtime. The
-  upstream C player has blocking recursive vm.exec calls, native windows,
-  SDL audio callbacks and no browser entry. This process transport cannot
-  run in the portable Worker. No Web capability or mobile support is advertised.
+* For the separate Web fiber adapter, Android API 28 owner, test commands
+  and unresolved media dependencies see [portable.md](portable.md). Neither
+  constitutes a playable package until the complete worker links and runs.
 
 ## Distribution restrictions
 

@@ -18,6 +18,15 @@
 #define EXPORT extern "C" __declspec(dllexport)
 #endif
 
+#ifdef __ANDROID__
+#include <android/sharedmem.h>
+#include <spawn.h>
+extern char **environ;
+#endif
+#ifdef __EMSCRIPTEN__
+#include "../web/fiber.hpp"
+#endif
+
 namespace fs = std::filesystem;
 using B = ShinkiEmuBytes;
 using E = ShinkiEmuError;
@@ -127,7 +136,10 @@ struct Session {
   ShinkiEmuAudioOutputV1 audio{};
   ShinkiEmuCaptionV1 captions{};
   std::string name;
-#ifdef _WIN32
+#ifdef __EMSCRIPTEN__
+  void check() { state = ai5_web_status; }
+  void launch(const fs::path &) { ai5_web_begin(p); }
+#elif defined(_WIN32)
   HANDLE child = nullptr;
   void check() {
     DWORD status;
@@ -170,6 +182,28 @@ struct Session {
     Dl_info info{};
     if (!dladdr((void *)&probe, &info))
       throw 1;
+#ifdef __ANDROID__
+    // The PIE must be deployed by the host in an executable native library
+    // directory. Never run code from the game or a writable save directory.
+    auto exe = fs::absolute(info.dli_fname).parent_path() / "libai5_worker.so";
+    if (access(exe.c_str(), X_OK)) throw 1;
+    int fd = ASharedMemory_create("ai5", sizeof(Shared));
+    if (fd < 0) throw 1;
+    void *view = mmap(nullptr, sizeof(Shared), PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+    if (view == MAP_FAILED) { close(fd); throw 1; }
+    p = static_cast<Shared *>(view);
+    posix_spawn_file_actions_t actions;
+    int rc = posix_spawn_file_actions_init(&actions);
+    if (!rc) {
+      rc = posix_spawn_file_actions_adddup2(&actions, fd, 3);
+      char *args[] = {const_cast<char *>(exe.c_str()), const_cast<char *>("3"),
+                      const_cast<char *>(dir.c_str()), nullptr};
+      if (!rc) rc = posix_spawn(&child, exe.c_str(), &actions, nullptr, args, environ);
+      posix_spawn_file_actions_destroy(&actions);
+    }
+    close(fd);
+    if (rc) { child = 0; throw 1; }
+#else
     auto exe = fs::absolute(info.dli_fname).parent_path() / "ai5";
     if (access(exe.c_str(), X_OK))
       throw 1;
@@ -181,12 +215,17 @@ struct Session {
         execl(exe.c_str(), "ai5", name.c_str(), (char *)nullptr);
       _exit(127);
     }
+#endif
   }
 #endif
   ~Session() {
     if (!p)
       return;
     STORE(p->stop, 1);
+#ifdef __EMSCRIPTEN__
+    ai5_web_end();
+    delete p;
+#else
     for (int i = 0; i < 50 && child; i++) {
       check();
       std::this_thread::sleep_for(std::chrono::milliseconds(10));
@@ -205,7 +244,10 @@ struct Session {
       waitpid(child, nullptr, 0);
     }
     munmap(p, sizeof(Shared));
+#ifndef __ANDROID__
     shm_unlink(name.c_str());
+#endif
+#endif
 #endif
   }
 };
@@ -233,6 +275,11 @@ static int start(const ShinkiEmuOpenRequest *r, ShinkiEmuOpenResult *out,
     if (eq(v.name, "shinki.emu.caption") && v.size >= sizeof(a->captions))
       memcpy(&a->captions, v.table, sizeof(a->captions));
   }
+#ifdef __EMSCRIPTEN__
+  if (!a->audio.write || !a->audio.flush || ai5_web_shared) return 3;
+  fs::path target("/game");
+  a->p = new Shared{};
+#else
   if (data.empty()) {
 #ifdef _WIN32
     if (const char *dir = getenv("LOCALAPPDATA"))
@@ -277,6 +324,7 @@ static int start(const ShinkiEmuOpenRequest *r, ShinkiEmuOpenResult *out,
     }
     fs::rename(stage, target);
   }
+#ifndef __ANDROID__
   a->name = "/ai5-" + std::to_string(std::random_device{}()) + "-" +
             std::to_string(std::random_device{}());
 #ifdef _WIN32
@@ -285,6 +333,8 @@ static int start(const ShinkiEmuOpenRequest *r, ShinkiEmuOpenResult *out,
   a->p = connect_map(a->name.c_str(), 1);
   if (!a->p)
     return 6;
+#endif
+#endif
   a->epoch = r->session_epoch;
   unsigned h = eq(found.game_id, "doukyuusei2") ||
                        eq(found.game_id, "kakyuusei") ||

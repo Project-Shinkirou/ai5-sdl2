@@ -1,0 +1,17 @@
+{
+  "target": "wasm32-unknown-emscripten",
+  "plugin_id": "ai5-sdl2",
+  "family_id": "ai5win",
+  "display_name": "AI5-SDL2",
+  "version": "0.1.0",
+  "prebuilt": "out",
+  "license": "GPL-2.0-or-later",
+  "licenses": [
+    "LICENSE"
+  ],
+  "settings": [],
+  "userFiles": [
+    ".shinki/ai5win/"
+  ],
+  "abi_layout": "53484b4900040002"
+}

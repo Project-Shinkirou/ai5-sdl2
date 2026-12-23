@@ -1178,6 +1178,9 @@ void vm_stmt_menuexec(void)
 
 bool vm_exec_statement(void)
 {
+#if defined(SHINKI_WORKER) && defined(__EMSCRIPTEN__)
+    ai5_web_checkpoint();
+#endif
 #if 0
 	if (!game_is_aiwin() || vm.ip.code[vm.ip.ptr] != 0x13) {
 		printf("%08x: ", vm.ip.ptr);

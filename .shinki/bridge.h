@@ -1,5 +1,6 @@
 #pragma once
 #include <stdint.h>
+#include <string.h>
 #ifdef _WIN32
 #include <windows.h>
 #else
@@ -27,7 +28,16 @@ struct Shared {
 #define STORE(x, v) __atomic_store_n(&(x), (v), __ATOMIC_RELEASE)
 #define CLAIM(x) (!__atomic_exchange_n(&(x), 1, __ATOMIC_ACQUIRE))
 static inline struct Shared *connect_map(const char *path, int create) {
-#ifdef _WIN32
+#ifdef __EMSCRIPTEN__
+  extern struct Shared *ai5_web_shared;
+  return ai5_web_shared;
+#elif defined(__ANDROID__)
+  if (create || !path || strcmp(path, "3")) return NULL;
+  void *v = mmap(NULL, sizeof(struct Shared), PROT_READ | PROT_WRITE,
+                 MAP_SHARED, 3, 0);
+  close(3);
+  return v == MAP_FAILED ? NULL : (struct Shared *)v;
+#elif defined(_WIN32)
   HANDLE h =
       create ? CreateFileMappingA(INVALID_HANDLE_VALUE, NULL, PAGE_READWRITE, 0,
                                   sizeof(struct Shared), path)

@@ -37,3 +37,27 @@ The private artifacts are outside Git.
 Pending coordinator decisions include family registration, official target
 and worker execution policy, producer ownership and license review. No CI,
 publication or external repository changes.
+
+## Portable follow-up from 7c9a145
+
+* Emscripten 6.0.6 with SDK LLVM 24 and a local cache. Ten target C units
+  plus core.cpp, fiber.c and unmodified CoreKit session.cpp compiled.
+  wasm-ld -r produced .local/portable/ai5-web-partial.o (13,754,567 bytes).
+  llvm-nm reports shinki_emu_query, step, ai5_web_finished, ai5_worker_main
+  and vm_exec_statement. TTF_Init, avformat_open_input, sf_open_virtual
+  and png_read_info remain unresolved by design at this stage.
+* Real Emscripten MEMFS with node web/files-check.mjs passed lazy read,
+  isolated overlay, deduplication, deletion and close. The harness supplies
+  the file callbacks only. No game, VM execution or full Worker is claimed.
+* Android NDK 30.0.16248370, arm64 API 28. Linked the ABI owner using
+  --no-undefined. llvm-readelf confirms ELF DYN AArch64, global
+  shinki_emu_query. .local/portable/libshinki_emu_ai5_sdl2.so SHA-256
+  c4e87935b285d2c6e6422d4fa7f8ec76684f8102fdf81258bb34329504d59c5c.
+  Ten Android worker translation units linked with ld.lld -r into
+  .local/portable/ai5-android-partial.o (278,336 bytes).
+* Both production scripts reject incomplete target prefixes before packaging.
+  No Android installation, full Web link or launcher validation. Remaining
+  deployment prerequisites and limitations are in portable.md.
+* The Windows ABI owner recompiled and check.exe again accepted layout 2,
+  CPU frames and negative probe. The previous two desktop packages are
+  unchanged. No original game tests, CI, tags or external distribution.

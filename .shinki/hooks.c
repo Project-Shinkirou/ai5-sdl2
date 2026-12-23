@@ -11,6 +11,9 @@ static int x, y;
 static Uint32 buttons;
 static SDL_AudioStream *converter;
 void ai5_attach(const char *name) {
+#if defined(__ANDROID__) || defined(__EMSCRIPTEN__)
+  SDL_SetMainReady();
+#endif
   s = connect_map(name, 0);
   if (!s)
     exit(2);
@@ -40,6 +43,9 @@ Uint32 ai5_mouse(int *a, int *b) {
   return buttons;
 }
 int ai5_poll(SDL_Event *e) {
+#ifdef __EMSCRIPTEN__
+  ai5_web_checkpoint();
+#endif
   if (LOAD(s->stop))
     exit(0);
   unsigned t = LOAD(s->tail);

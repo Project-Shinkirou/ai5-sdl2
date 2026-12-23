@@ -485,9 +485,17 @@ void restart(void)
 	execv(saved_argv[0], saved_argv);
 }
 
+#if defined(SHINKI_WORKER) && defined(__EMSCRIPTEN__)
+int ai5_worker_main(int argc, char *argv[])
+#else
 int main(int argc, char *argv[])
+#endif
 {
 #ifdef SHINKI_WORKER
+#ifdef __ANDROID__
+    if (argc != 3 || chdir(argv[2])) return 2;
+    argv[--argc] = NULL;
+#endif
     if (argc != 2) return 2;
     ai5_attach(argv[1]);
     argv[--argc] = NULL;

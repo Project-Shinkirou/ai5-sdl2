@@ -119,10 +119,26 @@ static int finish(S s, E *) {
   delete (Session *)s;
   return 0;
 }
+#ifdef __EMSCRIPTEN__
+static int advance(S handle, uint64_t ns, ShinkiEmuFrameIdentity *id, E *err) {
+  if (!handle || !id) return 2;
+  auto &a = *static_cast<Session *>(handle);
+  if (LOAD(a.p->stop)) return 5;
+  ai5_web_step(ns);
+  ShinkiEmuSessionState snapshot{};
+  int rc = state(handle, &snapshot, err);
+  *id = {a.epoch, 1, a.p->generation};
+  return rc ? rc : a.state == 4 ? 6 : 0;
+}
+#endif
 static int extension(B name, uint32_t version, const void **out) {
   if (!out)
     return 2;
   *out = nullptr;
+#ifdef __EMSCRIPTEN__
+  static const ShinkiEmuCooperativePumpV1 pump = {{sizeof(pump), 1}, advance};
+  if (version == 1 && eq(name, "shinki.emu.cooperative_pump")) *out = &pump;
+#endif
   static const ShinkiEmuHeader audio = {sizeof(ShinkiEmuHeader), 1};
   if (version == 1 && eq(name, "shinki.emu.audio_output"))
     *out = &audio;
