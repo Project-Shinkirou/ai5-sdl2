@@ -81,22 +81,23 @@ static int frame(S handle, ShinkiEmuFrameIdentity old,
       out->state = 2;
     else {
       size_t n = a.info.stride * a.info.raster.height;
-      auto b = (uint8_t *)malloc(n);
-      if (!b) {
+      auto W = a.info.raster.width, H = a.info.raster.height;
+      if (p.width == W && p.height == H) {
+        out->cpu = shinki::copy_rows(p.pixels, sizeof p.pixels, a.info.stride, H);
+      } else {
+        auto b = (uint8_t *)malloc(n);
+        if (b) {
+          for (unsigned y = 0; y < H; y++)
+            for (unsigned x = 0; x < W; x++)
+              memcpy(b + 4 * (y * W + x),
+                     p.pixels + 4 * ((y * p.height / H) * p.width + x * p.width / W), 4);
+          out->cpu = {{b, n}, b, free};
+        }
+      }
+      if (!out->cpu.owner) {
         STORE(p.busy, 0);
         return 4;
       }
-      auto W = a.info.raster.width, H = a.info.raster.height;
-      if (p.width == W && p.height == H)
-        memcpy(b, p.pixels, n);
-      else
-        for (unsigned y = 0; y < H; y++)
-          for (unsigned x = 0; x < W; x++)
-            memcpy(b + 4 * (y * W + x),
-                   p.pixels +
-                       4 * ((y * p.height / H) * p.width + x * p.width / W),
-                   4);
-      out->cpu = {{b, n}, b, free};
       out->state = 1;
       out->timestamp_ns =
           std::chrono::duration_cast<std::chrono::nanoseconds>(

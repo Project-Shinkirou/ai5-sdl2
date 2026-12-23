@@ -1,5 +1,6 @@
 #include "bridge.h"
 #include "shinki_emu.h"
+#include "shinki_cpu_bytes.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cstring>

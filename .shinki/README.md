@@ -1,8 +1,8 @@
 # AI5-SDL2 local producer candidate
 
 The adapter lives here. Normal Meson builds still target the original player.
-Keep the submodule revisions in the superproject. Use the generated C header
-from Project-Shinkirou/ShinkiEMU-CoreKit c727bf162d479431254d859184dfad5d27778a6a
+Keep the submodule revisions in the superproject. Use shinki_emu.h and shinki_cpu_bytes.hpp
+from Project-Shinkirou/ShinkiEMU-CoreKit 35f7db403eb294afccc65f199e60c99a5656f984
 under .local/Source/FamilyApi/shinki-emu-abi/include, with the published
 Manager 0.7.0 pin e1de471b7ae6c54a6c1e7fe1b9f1f27cec92d922 under
 .local/release/Source/FamilyApi/shinki-emu-abi/include for check.c.
