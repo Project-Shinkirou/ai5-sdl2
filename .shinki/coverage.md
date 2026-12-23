@@ -61,3 +61,19 @@ publication or external repository changes.
 * The Windows ABI owner recompiled and check.exe again accepted layout 2,
   CPU frames and negative probe. The previous two desktop packages are
   unchanged. No original game tests, CI, tags or external distribution.
+
+## Windows Manager installation follow-up
+
+VS 19.52.37032 /MT x64 and LINK 14.52 produced the ABI owner with
+shinki_emu_query and only KERNEL32.dll imported. The separate GNU ai5.exe
+and media libraries retain their original toolchain. No GNU target
+allowlist change is needed. MSVC/MinGW IPC checked events, PCM, captions
+and frames across an 8582200-byte mapping without an audio device.
+The release-header loader and lease checks passed. Manager candidate
+8c79c44e isolated_install passed 1/1 in 27.61 seconds including preview,
+staging, installation, verification and ai5win selection. This covers
+installation only. No matching original game was available.
+
+.local/msvc.zip (41 payload files) SHA-256
+671404c56e499642407a712622db02d80ac374727c5878d750af2b24718281c5
+Local evidence includes msvc-install.log, owner-msvc.txt and msvc-build.log.

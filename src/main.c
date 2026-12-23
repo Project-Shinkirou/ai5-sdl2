@@ -480,26 +480,27 @@ static char saved_cwd[PATH_MAX];
 
 void restart(void)
 {
+#ifdef AI5_ANDROID_DSO
+    ai5_finish(75);
+#else
 	if (saved_cwd[0] && chdir(saved_cwd))
 		ERROR("chdir(\"%s\"): %s", saved_cwd, strerror(errno));
 	execv(saved_argv[0], saved_argv);
+#endif
 }
 
-#if defined(SHINKI_WORKER) && defined(__EMSCRIPTEN__)
+#if defined(SHINKI_WORKER) && (defined(__EMSCRIPTEN__) || defined(AI5_ANDROID_DSO))
 int ai5_worker_main(int argc, char *argv[])
 #else
 int main(int argc, char *argv[])
 #endif
 {
 #ifdef SHINKI_WORKER
-#ifdef __ANDROID__
-    if (argc != 3 || chdir(argv[2])) return 2;
-    argv[--argc] = NULL;
-#endif
     if (argc != 2) return 2;
     ai5_attach(argv[1]);
     argv[--argc] = NULL;
 #endif
+#ifndef AI5_ANDROID_DSO
 	saved_argc = argc;
 	saved_argv = argv;
 	if (!getcwd(saved_cwd, PATH_MAX)) {
@@ -507,11 +508,16 @@ int main(int argc, char *argv[])
 		saved_cwd[0] = '\0';
 	}
 
+#endif
 	ai5_target_game = -1;
 	bool have_game = false;
 	char *ini_name = NULL;
 	bool debug = false;
 
+#ifdef AI5_ANDROID_DSO
+	// Isolated VM receives no player options. Do not touch host getopt state.
+	argc = 0;
+#else
 	while (1) {
 		static struct option long_options[] = {
 			{ "game", required_argument, 0, LOPT_GAME },
@@ -611,6 +617,7 @@ int main(int argc, char *argv[])
 	}
 	argc -= optind;
 	argv += optind;
+#endif
 
 	if (argc > 1)
 		usage_error("Too many arguments");

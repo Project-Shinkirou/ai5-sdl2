@@ -13,7 +13,8 @@ for arg in sys.argv[1:]:
   assert len(records)==len(z.namelist())-1==len(m['files'])
   assert set(z.namelist())==set(records)|{'core.json'}
   assert m['library'] in records
-  assert ('ai5.exe' if 'windows' in m['runtime']['target'] else 'ai5') in records
+  target=m['runtime']['target']
+  assert ('ai5.exe' if 'windows' in target else 'libai5_runtime.so' if 'android' in target else 'ai5') in records
   for path,expected in records.items():
    assert hashlib.sha256(z.read(path)).hexdigest()==expected,path
  print(p.name,len(records),hashlib.sha256(p.read_bytes()).hexdigest())

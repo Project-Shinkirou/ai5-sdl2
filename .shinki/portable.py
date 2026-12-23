@@ -46,18 +46,26 @@ for f in dep+player:
     output=root/(f.as_posix().replace('/','_')+'.o')
     flags=['-DSHINKI_WORKER','-DHAVE_FFMPEG','-DSDL_MAIN_HANDLED','-include','.shinki/hooks.h'] if f in player else []
     if web:flags.append('-Dexit=ai5_worker_exit')
+    else:flags+=['-DAI5_ANDROID_DSO','-include','.shinki/android/io.h',
+                '-DEMBED_TAHOMA','-DEMBED_DOTGOTHIC','-DEMBED_KOSUGI','-DEMBED_NOTO']
     run(cc,*options,'-O1','-std=gnu11','-D_DEFAULT_SOURCE',*includes,*flags,'-c',f,'-o',output)
     objects.append(output)
 link=archives if web else ['-Wl,--start-group',*archives,'-Wl,--end-group']
 glue=[cxx,*options,'-std=c++17','-O1',*includes,'.shinki/core.cpp']
 if not web:
-    # This deployment unit requires executable native library extraction by
-    # Manager. Never advertise it as an installable Android ZIP independently.
     run(*glue,'-shared','-static-libstdc++','-fvisibility=hidden','-Wl,--no-undefined',
         '-ldl','-landroid','-o',root/'libshinki_emu_ai5_sdl2.so')
-    run(cxx,*options,'-pie',*objects,*link,'-static-libstdc++','-landroid','-llog','-ldl','-lm',
-        '-o',root/'libai5_worker.so')
-    shutil.copytree('fonts',root/'fonts',dirs_exist_ok=True)
+    run(cc,*options,*includes,'-c','.shinki/android/runtime.c','-o',root/'runtime.o')
+    run(cc,*options,'-c','.shinki/android/fonts.S','-o',root/'fonts.o')
+    run(cxx,*options,'-shared',*objects,root/'runtime.o',root/'fonts.o',*link,
+        '-static-libstdc++','-landroid','-llog','-ldl','-lm','-Wl,--no-undefined',
+        '-Wl,--version-script=.shinki/android/runtime.map','-Wl,-Bsymbolic',
+        '-o',root/'libai5_runtime.so')
+    stage=root/'android'
+    stage.mkdir(exist_ok=True)
+    for name in ('libshinki_emu_ai5_sdl2.so','libai5_runtime.so'):
+        shutil.copyfile(root/name,stage/name)
+    run('python','.shinki/package.py',stage,'aarch64-linux-android','libshinki_emu_ai5_sdl2.so')
     raise SystemExit(0)
 run(*glue,browser/'session.cpp',*objects,*link,'--no-entry','-sASYNCIFY=1',
     '-sSTACK_SIZE=8388608','-sINITIAL_MEMORY=100663296','-sALLOW_MEMORY_GROWTH=1',

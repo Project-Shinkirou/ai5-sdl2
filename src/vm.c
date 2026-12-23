@@ -1180,6 +1180,8 @@ bool vm_exec_statement(void)
 {
 #if defined(SHINKI_WORKER) && defined(__EMSCRIPTEN__)
     ai5_web_checkpoint();
+#elif defined(AI5_ANDROID_DSO)
+    ai5_checkpoint();
 #endif
 #if 0
 	if (!game_is_aiwin() || vm.ip.code[vm.ip.ptr] != 0x13) {

@@ -313,7 +313,13 @@ error:
 static AVFormatContext *open_input_file(const char *path)
 {
 	AVFormatContext *format_ctx = NULL;
-	if (avformat_open_input(&format_ctx, path, NULL, NULL) < 0) {
+	if (avformat_open_input(&format_ctx,
+#ifdef AI5_ANDROID_DSO
+            ai5_path(path),
+#else
+            path,
+#endif
+            NULL, NULL) < 0) {
 		WARNING("avformat_open_input(\"%s\") failed", path);
 		return NULL;
 	}

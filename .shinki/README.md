@@ -61,7 +61,11 @@ coordinator's exclusive file handle. No publish workflow is included.
   -I.local/Source/FamilyApi/shinki-emu-abi/include .shinki/core.cpp
   -o .local/win/shinki_emu_ai5_sdl2.dll. Run python .shinki/stage-win.py PREFIX
   with pefile installed. Stage SDL3 explicitly for SDL2-compat dynamic loading.
-  Package as x86_64-pc-windows-gnu. This does not assert MSVC target acceptance.
+  Retain the worker and its dependency tree in .local/win. The GNU host
+  ZIP is rejected by Manager. Run .shinki/msvc.cmd from the repository
+  root to compile the Manager-facing DLL with Visual Studio x64 and
+  produce .local/msvc.zip. Run .shinki/ipc-check.cmd to check cross-process
+  transport with the MinGW worker ABI. No GNU libraries link into the host.
 * check.c dynamically loads the candidate using the release header. Run it
   from this checkout with the library path. sdl-check.c links hooks.c and
   SDL2 with dummy audio/video. lease-check.cpp exercises ownership without

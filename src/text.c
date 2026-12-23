@@ -15,6 +15,9 @@
  */
 
 #include <SDL_ttf.h>
+#ifdef AI5_ANDROID_DSO
+#define TTF_OpenFontIndex(p,s,i) TTF_OpenFontIndex(ai5_path(p),s,i)
+#endif
 #if defined(SHINKI_WORKER) && defined(__ANDROID__)
 #include <unistd.h>
 #include <limits.h>
@@ -130,18 +133,6 @@ static char *font_path_owned(const char *relative)
 {
 #ifdef __EMSCRIPTEN__
 	char *base = SDL_strdup("/");
-#elif defined(__ANDROID__)
-	// A native worker has no Java Activity or APK asset manager.
-	char self[PATH_MAX];
-	ssize_t n = readlink("/proc/self/exe", self, sizeof(self));
-	if (n <= 0 || n >= sizeof(self))
-		ERROR("Cannot locate AI5 worker fonts");
-	self[n] = 0;
-	char *slash = strrchr(self, '/');
-	if (!slash)
-		ERROR("Invalid AI5 executable directory");
-	slash[1] = 0;
-	char *base = SDL_strdup(self);
 #else
 	char *base = SDL_GetBasePath();
 #endif

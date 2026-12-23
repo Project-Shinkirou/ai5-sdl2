@@ -19,9 +19,7 @@
 #endif
 
 #ifdef __ANDROID__
-#include <android/sharedmem.h>
-#include <spawn.h>
-extern char **environ;
+#include <atomic>
 #endif
 #ifdef __EMSCRIPTEN__
 #include "../web/fiber.hpp"
@@ -139,6 +137,8 @@ struct Session {
 #ifdef __EMSCRIPTEN__
   void check() { state = ai5_web_status; }
   void launch(const fs::path &) { ai5_web_begin(p); }
+#elif defined(__ANDROID__)
+#include "android/session.inc"
 #elif defined(_WIN32)
   HANDLE child = nullptr;
   void check() {
@@ -182,28 +182,6 @@ struct Session {
     Dl_info info{};
     if (!dladdr((void *)&probe, &info))
       throw 1;
-#ifdef __ANDROID__
-    // The PIE must be deployed by the host in an executable native library
-    // directory. Never run code from the game or a writable save directory.
-    auto exe = fs::absolute(info.dli_fname).parent_path() / "libai5_worker.so";
-    if (access(exe.c_str(), X_OK)) throw 1;
-    int fd = ASharedMemory_create("ai5", sizeof(Shared));
-    if (fd < 0) throw 1;
-    void *view = mmap(nullptr, sizeof(Shared), PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
-    if (view == MAP_FAILED) { close(fd); throw 1; }
-    p = static_cast<Shared *>(view);
-    posix_spawn_file_actions_t actions;
-    int rc = posix_spawn_file_actions_init(&actions);
-    if (!rc) {
-      rc = posix_spawn_file_actions_adddup2(&actions, fd, 3);
-      char *args[] = {const_cast<char *>(exe.c_str()), const_cast<char *>("3"),
-                      const_cast<char *>(dir.c_str()), nullptr};
-      if (!rc) rc = posix_spawn(&child, exe.c_str(), &actions, nullptr, args, environ);
-      posix_spawn_file_actions_destroy(&actions);
-    }
-    close(fd);
-    if (rc) { child = 0; throw 1; }
-#else
     auto exe = fs::absolute(info.dli_fname).parent_path() / "ai5";
     if (access(exe.c_str(), X_OK))
       throw 1;
@@ -215,7 +193,6 @@ struct Session {
         execl(exe.c_str(), "ai5", name.c_str(), (char *)nullptr);
       _exit(127);
     }
-#endif
   }
 #endif
   ~Session() {
@@ -224,6 +201,9 @@ struct Session {
     STORE(p->stop, 1);
 #ifdef __EMSCRIPTEN__
     ai5_web_end();
+    delete p;
+#elif defined(__ANDROID__)
+    if (owner.joinable()) owner.join();
     delete p;
 #else
     for (int i = 0; i < 50 && child; i++) {
@@ -244,9 +224,7 @@ struct Session {
       waitpid(child, nullptr, 0);
     }
     munmap(p, sizeof(Shared));
-#ifndef __ANDROID__
     shm_unlink(name.c_str());
-#endif
 #endif
 #endif
   }

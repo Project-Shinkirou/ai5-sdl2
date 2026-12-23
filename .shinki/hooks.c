@@ -17,9 +17,16 @@ void ai5_attach(const char *name) {
   s = connect_map(name, 0);
   if (!s)
     exit(2);
+#ifdef AI5_ANDROID_DSO
+  if (!SDL_SetHintWithPriority(SDL_HINT_AUDIODRIVER, "dummy", SDL_HINT_OVERRIDE) ||
+      !SDL_SetHintWithPriority(SDL_HINT_VIDEODRIVER, "dummy", SDL_HINT_OVERRIDE) ||
+      !SDL_SetHintWithPriority(SDL_HINT_RENDER_DRIVER, "software", SDL_HINT_OVERRIDE))
+    ai5_finish(1);
+#else
   SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
   SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
   SDL_setenv("SDL_RENDER_DRIVER", "software", 1);
+#endif
 }
 void ai5_present(SDL_Renderer *r) {
   int w, h;
@@ -45,6 +52,8 @@ Uint32 ai5_mouse(int *a, int *b) {
 int ai5_poll(SDL_Event *e) {
 #ifdef __EMSCRIPTEN__
   ai5_web_checkpoint();
+#elif defined(AI5_ANDROID_DSO)
+    ai5_checkpoint();
 #endif
   if (LOAD(s->stop))
     exit(0);

@@ -627,6 +627,9 @@ void mixer_init(void)
 #if defined(__EMSCRIPTEN__) && defined(SHINKI_WORKER)
 	extern void ai5_web_audio(SDL_AudioSpec *);
 	ai5_web_audio(&want);
+#elif defined(AI5_ANDROID_DSO)
+	extern void ai5_mobile_audio(SDL_AudioSpec *);
+	ai5_mobile_audio(&want);
 #else
 	audio_device = SDL_OpenAudioDevice(NULL, 0, &want, &have, 0);
 	SDL_PauseAudioDevice(audio_device, 0);

@@ -25,9 +25,12 @@ def obj(pair):
     else:
         flags+=inc+['-std=gnu11','-D_DEFAULT_SOURCE','-DSDL_MAIN_HANDLED']
         if web:flags+=['-Dexit=ai5_worker_exit']
+        if not web:
+            flags+=['-DAI5_ANDROID_DSO','-include','.shinki/android/io.h',
+                    '-DEMBED_TAHOMA','-DEMBED_DOTGOTHIC','-DEMBED_KOSUGI','-DEMBED_NOTO']
         if file.startswith('src/') or file.startswith('.shinki/'):
             flags+=['-include','.shinki/hooks.h','-DSHINKI_WORKER','-DHAVE_FFMPEG']
-    dst=out/(arch+'-'+Path(file).stem+'.o')
+    dst=out/(('web' if web else 'mobile')+'-'+Path(file).stem+'.o')
     cmd=['em++.exe' if file.endswith('.cpp') else str((llvm if web else ndk)/'clang.exe'),*flags,'-c',file,'-o',str(dst)]
     r=subprocess.run(cmd,capture_output=True)
     (dst.with_suffix('.log')).write_bytes(r.stderr)
@@ -35,13 +38,23 @@ def obj(pair):
     return r.returncode
 jobs=[(a,f) for a in ('web','android') for f in files]
 jobs.extend([('web','web/fiber.c'),('web','.shinki/core.cpp'),('web','.local/Source/SDK/shinki-emu-browser/session.cpp')])
+jobs.extend(('android',f) for f in ['src/ini.c','src/gfx.c','src/cursor.c','src/debug.c',
+    'subprojects/libai5/nulib/src/file.c','subprojects/libai5/nulib/src/system.c'])
+if '--android-only' in sys.argv:jobs=[j for j in jobs if j[0]=='android']
 if "--incremental" in sys.argv:
     jobs=[j for j in jobs if j[1] in ('src/text.c','.shinki/hooks.c','web/fiber.c')]
 if "--cpp-only" in sys.argv: jobs=[j for j in jobs if j[1].endswith(".cpp")]
 with concurrent.futures.ThreadPoolExecutor(2) as pool:
     errors=sum(pool.map(obj,jobs))
 if errors:sys.exit(1)
-for arch,linker in [('web',llvm/'wasm-ld.exe'),('android',ndk/'ld.lld.exe')]:
-    objects=sorted(out.glob(arch+'-*.o'))
-    assert len(objects)==(13 if arch=='web' else 10)
-    subprocess.run([linker,'-r',*objects,'-o',out/f'ai5-{arch}-partial.o'],check=True)
+if '--android-only' not in sys.argv:
+    objects=sorted(out.glob('web-*.o'))
+    assert len(objects)==13
+    subprocess.run([llvm/'wasm-ld.exe','-r',*objects,'-o',out/'ai5-web-partial.o'],check=True)
+if '--cpp-only' not in sys.argv:
+    for name in ('runtime.c','fonts.S'):
+        subprocess.run([ndk/'clang.exe','--target=aarch64-linux-android28','-fPIC',*inc,
+                        '-c','.shinki/android/'+name,'-o',out/('mobile-'+name+'.o')],check=True)
+    objects=sorted(out.glob('mobile-*.o'))
+    assert len(objects)==18
+    subprocess.run([ndk/'ld.lld.exe','-r',*objects,'-o',out/'ai5-android-runtime-partial.o'],check=True)

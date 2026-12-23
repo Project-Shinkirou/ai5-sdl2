@@ -43,22 +43,32 @@ including compiler-rt and libc++, in addition to the media prefix.
 
 Set ANDROID_NDK_HOME to a Windows NDK including API 28. Run
 
-    clang++ --target=aarch64-linux-android28 -std=c++17 -fPIC -shared -static-libstdc++ -fvisibility=hidden -I.local -I.local/Source/FamilyApi/shinki-emu-abi/include .shinki/core.cpp -landroid -ldl -Wl,--no-undefined -o .local/portable/libshinki_emu_ai5_sdl2.so
+    clang++ --target=aarch64-linux-android28 -std=c++17 -fPIC -shared -static-libstdc++ -fvisibility=hidden -I.local -I.local/Source/FamilyApi/shinki-emu-abi/include .shinki/core.cpp -landroid -ldl -Wl,--no-undefined -o .local/portable/libshinki_emu_ai5_android.so
     python .shinki/portable.py android --prefix PATH_TO_ARM64_STATIC_PREFIX
 
 The first command uses the NDK compiler and requires profiles.py to have
 generated .local/profiles.inc. It verifies just the ABI owner. The second
 also builds the worker and needs all target dependencies.
 
-The arm64 API 28 owner uses ASharedMemory and posix_spawn file actions.
-The child changes directory in isolation. It uses the executable-adjacent
-fonts directory and needs an SDL2 build that supports dummy video and audio
-without an Activity. The original VM, game workspaces and SDL callbacks stay
-in the child. The shared owner is a real ELF .so. An Android package would
-also need the PIE libai5_worker.so in a trusted executable directory and
-its fonts alongside. Dynamic execution from private game storage is never
-attempted. Confirm the Manager native packaging/extraction policy before
-advertising support. No APK or mobile distribution has been generated.
+The API 28 owner loads sibling libai5_runtime.so using RTLD_LOCAL and
+runs the VM on a thread. The runtime embeds four fonts and uses private
+paths, local termination and restart handling, and clocked PCM submission
+to the existing host bridge. No PIE, working directory change or loose
+font deployment is required. Manager must extract both libraries together.
+A restart requires actual unloading of the previous runtime image.
+Device validation must cover unloading, SDL isolation, cleanup, private
+saves and cancellation. No APK or complete Android ZIP was built.
+
+NDK 30.0.16248370 linked the AArch64 owner with no undefined references
+outside system libraries. runtime.c and fonts.S compiled separately.
+Six modified translation units passed syntax checks. The shared build
+lock was busy for the extended check. Under the lock run
+
+    python .shinki/crosscheck.py D:/Scoop/User/apps/vcpkg/current/installed/x64-windows/include --android-only
+
+Web inventory found SDL2, SDL2_ttf and FreeType archives, but no complete
+matching FFmpeg, libsndfile, PNG and zlib closure. No sibling artifacts
+were copied. The existing Web partial build remains the verification limit.
 
 ## Dependency and test boundaries
 
