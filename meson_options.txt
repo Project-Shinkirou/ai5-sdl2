@@ -1,1 +1,2 @@
+option('shinki', type : 'boolean', value : false)
 option('sdl_mixer', type : 'feature', value : 'disabled')

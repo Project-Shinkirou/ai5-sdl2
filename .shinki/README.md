@@ -1,0 +1,80 @@
+# AI5-SDL2 local producer candidate
+
+The adapter lives here. Normal Meson builds still target the original player.
+Keep the submodule revisions in the superproject. Use the generated C header
+from Project-Shinkirou/ShinkiEMU-CoreKit c727bf162d479431254d859184dfad5d27778a6a
+under .local/Source/FamilyApi/shinki-emu-abi/include, with the published
+Manager 0.7.0 pin e1de471b7ae6c54a6c1e7fe1b9f1f27cec92d922 under
+.local/release/Source/FamilyApi/shinki-emu-abi/include for check.c.
+Both use ABI 4, 53484b4900040002. These are local developer builds.
+
+## Integration
+
+The Manager must add ai5win as a family and recognize ai5win.ini before it
+can select plugin ai5-sdl2. Request that change from the coordinator along
+with producer, catalog, portal and distribution records. An unmodified 0.7.0
+headless invocation calls detect_game_directory and filters known families
+before loading a library. Empty directory returns SHINKI_EMU_GAME_ENGINE_UNRECOGNIZED.
+Do not use AI6WIN as an alias. Its probe requires a 0x110-byte ARC index
+stride with big endian sizes and offsets. Here the worker uses libai5,
+engine-specific INI title selection, MES startup and per-title dispatch.
+The producer requires an upstream entry INI plus mes.arc, data.arc or start.mes.
+It checks the CP932 CONFIG TITLE against entries extracted from upstream
+and filtered by the README compatibility table. Custom archive names may
+need stronger metadata. AIWIN.INI alone is ambiguous and not sufficient.
+
+The native ABI owner launches a private copy of the original player as a
+child, avoiding process-global chdir, exit, VM state and SDL state in Manager.
+A first open copies regular files into a per-source private data directory.
+No symlinks are followed in that copy. The original save routines run there.
+The private copy takes disk space and does not refresh when source files
+change. Use trusted local installations only. This is not a security sandbox.
+Headers, extension tables and immutable CPU leases belong to the library.
+The child uses SDL dummy audio and software display. It captures pre-present
+RGBA, dispatches input at SDL_PollEvent, converts original mixed f32 stereo
+44100 to 48000 Hz and forwards the original UTF-8 texthook to CaptionV1.
+The host drains audio on state polling. The shared ring is bounded. Slow
+polling can drop audio, frames and intermediate captions. Auxiliary windows
+currently share the latest surface and do not have independent pointer focus.
+Controller, pointer cancellation, cursor, IME, popup focus, text replacement,
+game-specific saves and movie timing need actual title validation.
+The owner requests shutdown on the next event poll, then enforces a bounded
+child shutdown. A forced stop may interrupt a private save.
+
+## Developer builds
+
+Use a private .local directory, python .shinki/profiles.py and
+python .shinki/audit.py. Build serially with other producers using the
+coordinator's exclusive file handle. No publish workflow is included.
+
+* Arch Linux x86_64 uses SDL2, SDL2_ttf, libpng, libsndfile and FFmpeg.
+  Set PKG_CONFIG_PATH for a private SDL2_ttf prefix at .local/usr.
+  Run bash .shinki/build.sh then bash .shinki/compile.sh and
+  python .shinki/stage-linux.py. Use python .shinki/package.py .local/linux
+  x86_64-unknown-linux-gnu libshinki_emu_ai5_sdl2.so.
+  Only SDL2_ttf is staged. Other dependencies use the build system's shared
+  library versions including libavcodec.so.63. Preserve worker executable mode.
+* Windows uses MinGW GCC, Ninja, .local/ucrt64 with SDL2-compat, SDL3,
+  SDL2_ttf, libpng and libsndfile, and an x64 vcpkg FFmpeg prefix.
+  Run python .shinki/windows.py PREFIX then ninja -j2 -f .local/windows.ninja.
+  Use g++ -std=c++17 -shared -static -I.local
+  -I.local/Source/FamilyApi/shinki-emu-abi/include .shinki/core.cpp
+  -o .local/win/shinki_emu_ai5_sdl2.dll. Run python .shinki/stage-win.py PREFIX
+  with pefile installed. Stage SDL3 explicitly for SDL2-compat dynamic loading.
+  Package as x86_64-pc-windows-gnu. This does not assert MSVC target acceptance.
+* check.c dynamically loads the candidate using the release header. Run it
+  from this checkout with the library path. sdl-check.c links hooks.c and
+  SDL2 with dummy audio/video. lease-check.cpp exercises ownership without
+  game data. These are isolated interface tests.
+* Web v3 needs a cooperative pump or continuation-backed runtime. The
+  upstream C player has blocking recursive vm.exec calls, native windows,
+  SDL audio callbacks and no browser entry. This process transport cannot
+  run in the portable Worker. No Web capability or mobile support is advertised.
+
+## Distribution restrictions
+
+GPL v2 text is included in the source, libai5 and nulib. Preserve individual
+file grants. Retain upstream font licenses. Confirm the redistribution terms
+of wine_tahoma.ttf, the exact FFmpeg configuration, all native dependencies
+and corresponding source before considering a public release. Local packages
+are for validation only. They have no signed-input receipts or release approval.

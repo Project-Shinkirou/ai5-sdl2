@@ -1,0 +1,39 @@
+# Port baseline
+Upstream nunuhara/ai5-sdl2 5530d045a24b7d53ef9c97626420a3bc595b0efd
+with libai5 9b490c3d311ff9f8c61a9ccca9a5fd419bfd926a and nulib
+e007d00c8ca8cca402c64e99e8deb1259fadb1a3. GPL v2 license files.
+Only README profiles yuno, yuno-eng, doukyuusei, doukyuusei2, kakyuusei,
+isaku, shuusaku and aishimai. No inferred compatibility from other source files.
+All VM statements, expressions, game-specific callbacks, animation, archive,
+audio and save branches inherited unchanged, none exercised on game data.
+First adapt process ownership and SDL, then ABI discovery and package checks.
+No browser entry in upstream. Blocking recursive VM and process globals.
+
+## Local checkpoint 2026-12-23
+
+The upstream dispatch audit (audit.py and dispatch.csv) records 659 explicitly
+indexed expression, statement, sys and util entries including NULLs, shared
+macros and game overrides. YU-NO English shares the YU-NO table. Shuusaku
+declares sys = {0}. This inventory is not a branch execution count.
+Both profiles and VM sources remain upstream. No supported entrance INI found
+in E:\Games for AI5ENG, AI5WIN, AIWIN or SYUUSAKU. No game or save tests.
+
+| Layer | Result | Limit |
+| --- | --- | --- |
+| Linux x86_64 Arch | Meson/Ninja 73/73 including FFmpeg 63, libai5, nulib, SDL2_ttf, original mixer. Staged ldd has no missing entries. | System dependencies, native Linux outside WSL untested. |
+| Windows x86_64 MinGW | Ninja 71/71 including vcpkg avcodec 62, SDL2-compat, SDL3, original mixer. Worker argument guard exits 2 with system-only PATH. | GNU package target, MSVC distribution untested. |
+| ABI | Both loaders built against 0.7.0 headers reject v3, accept v4 layout2, expose CPU and audio markers, reject non-game directory. | No positive probe. |
+| SDL | Both dummy drivers passed 32x32 RGBA readback, pointer movement, caption, 4444 f32 samples after 44.1 to 48 kHz conversion. | Subsystem checks only. |
+| Ownership | Windows lease-check passed pending, ready, unchanged, Enter mapping, cancellation, post-close read and release. | No interactive session. |
+| Manager 0.7.0 | 7adbee3900d7bdc53e78d1cd34730be0cc73b5e2 official Windows headless --core win.zip --game-dir empty --frames 1 --audio-device nullaudiodevice returned SHINKI_EMU_GAME_ENGINE_UNRECOGNIZED before loading. | New family and detection needed. |
+| macOS, Android, iOS, OpenHarmony, Worker/WASM | Not built. | No native target validation or cooperative browser implementation. |
+
+ZIP manifest and all payload SHA-256 values checked locally with verify.py.
+The private artifacts are outside Git.
+
+* .local/linux.zip 11 files c939bc996cce22745f57a26a064a6552fbd0aec0765ce81f4447ed4fc94f8b68
+* .local/win.zip 41 files 2861ee4b722a785f5e41c39e28eae54dcf93e9c3e5755fe63db7f97c52c0c931
+
+Pending coordinator decisions include family registration, official target
+and worker execution policy, producer ownership and license review. No CI,
+publication or external repository changes.

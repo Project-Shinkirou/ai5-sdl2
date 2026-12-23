@@ -118,9 +118,17 @@ if get_option('buildtype').startswith('release')
   winsys = 'windows'
 endif
 
+worker_args = []
+if get_option('shinki')
+  if get_option('sdl_mixer').allowed()
+    error('Shinki PCM requires the original sts mixer')
+  endif
+  sources += '.shinki/hooks.c'
+  worker_args += ['-DSHINKI_WORKER', '-include', meson.current_source_dir() / '.shinki/hooks.h']
+endif
 executable('ai5', sources,
   dependencies : deps,
-  c_args : ['-Wno-unused-parameter'],
+  c_args : worker_args + ['-Wno-unused-parameter'],
   link_args : static_link_args,
   include_directories : incdirs,
   win_subsystem : winsys,

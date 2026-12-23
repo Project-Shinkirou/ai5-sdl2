@@ -45,8 +45,12 @@ void texthook_commit(void)
 	utf8 = string_concat_cstring(utf8, "\n");
 	if (config.texthook_clipboard)
 		SDL_SetClipboardText(utf8);
-	if (config.texthook_stdout)
-		NOTICE("%s", utf8);
+	#ifdef SHINKI_WORKER
+    ai5_caption(utf8);
+#else
+    if (config.texthook_stdout)
+        NOTICE("%s", utf8);
+#endif
 	string_free(utf8);
 	texthook_buf_ptr = 0;
 	texthook_buf[0] = '\0';

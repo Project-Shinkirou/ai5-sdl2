@@ -1,0 +1,3 @@
+.shinki/*.sh text eol=lf
+.shinki/*.py text eol=lf
+.shinki/*.csv text eol=lf

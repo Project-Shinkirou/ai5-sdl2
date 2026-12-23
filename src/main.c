@@ -487,6 +487,11 @@ void restart(void)
 
 int main(int argc, char *argv[])
 {
+#ifdef SHINKI_WORKER
+    if (argc != 2) return 2;
+    ai5_attach(argv[1]);
+    argv[--argc] = NULL;
+#endif
 	saved_argc = argc;
 	saved_argv = argv;
 	if (!getcwd(saved_cwd, PATH_MAX)) {
@@ -691,7 +696,11 @@ int main(int argc, char *argv[])
 	DEFAULT_NAME(config.file.priv, "PRIV.ARC");
 #undef DEFAULT_NAME
 
-	// intitialize subsystems
+	#ifdef SHINKI_WORKER
+    config.texthook_stdout = true;
+    config.texthook_clipboard = false;
+#endif
+    // intitialize subsystems
 	srand(time(NULL));
 	asset_init();
 	game->mem_init();

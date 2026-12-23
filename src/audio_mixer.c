@@ -101,7 +101,10 @@ static void audio_callback(void *data, Uint8 *stream, int len)
 	sts_mixer_mix_audio(&master->mixer, stream, len / (sizeof(float) * 2));
 	if (master->muted) {
 		memset(stream, 0, len);
-	}
+    }
+#ifdef SHINKI_WORKER
+    ai5_pcm(stream, len);
+#endif
 }
 
 /*

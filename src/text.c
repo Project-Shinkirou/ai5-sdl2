@@ -121,12 +121,30 @@ static struct font *font_insert(int size, TTF_Font *id, TTF_Font *id_outline)
 	.rwops_outline = SDL_RWFromConstMem(font_##name, font_##name##_len), \
 }
 
+#ifdef SHINKI_WORKER
+static char *font_path_owned(const char *relative)
+{
+	char *base = SDL_GetBasePath();
+	if (!base)
+		ERROR("SDL_GetBasePath: %s", SDL_GetError());
+	size_t size = strlen(base) + strlen(relative) + 1;
+	char *path = malloc(size);
+	if (!path)
+		ERROR("Font path allocation failed");
+	snprintf(path, size, "%s%s", base, relative);
+	SDL_free(base);
+	return path;
+}
+#else
+#define font_path_owned(relative) xstrdup(AI5_DATA_DIR "/" relative)
+#endif
+
 static void init_ui_font(void)
 {
 #ifdef EMBED_TAHOMA
 	font_spec[FONT_UI] = EMBEDDED_FONT(tahoma);
 #else
-	font_spec[FONT_UI].path = xstrdup(AI5_DATA_DIR "/fonts/wine_tahoma.ttf");
+	font_spec[FONT_UI].path = font_path_owned("fonts/wine_tahoma.ttf");
 #endif
 }
 
@@ -135,17 +153,17 @@ static void init_fonts_standard(void)
 #ifdef EMBED_DOTGOTHIC
 	font_spec[FONT_SMALL] = EMBEDDED_FONT(dotgothic);
 #else
-	font_spec[FONT_SMALL].path = xstrdup(AI5_DATA_DIR "/fonts/DotGothic16-Regular.ttf");
+	font_spec[FONT_SMALL].path = font_path_owned("fonts/DotGothic16-Regular.ttf");
 #endif
 #ifdef EMBED_KOSUGI
 	font_spec[FONT_LARGE] = EMBEDDED_FONT(kosugi);
 #else
-	font_spec[FONT_LARGE].path = xstrdup(AI5_DATA_DIR "/fonts/Kosugi-Regular.ttf");
+	font_spec[FONT_LARGE].path = font_path_owned("fonts/Kosugi-Regular.ttf");
 #endif
 #ifdef EMBED_NOTO
 	font_spec[FONT_ENG] = EMBEDDED_FONT(noto);
 #else
-	font_spec[FONT_ENG].path = xstrdup(AI5_DATA_DIR "/fonts/NotoSansJP-Thin.ttf");
+	font_spec[FONT_ENG].path = font_path_owned("fonts/NotoSansJP-Thin.ttf");
 #endif
 }
 
