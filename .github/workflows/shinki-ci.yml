@@ -1,0 +1,27 @@
+name: ShinkiEMU native candidate
+on:
+  pull_request:
+    branches: [shinki]
+  workflow_dispatch:
+    inputs:
+      linux:
+        description: Check the Linux owner and Meson worker instead of the Windows owner
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: shinki-candidate-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  check:
+    uses: Project-Shinkirou/ShinkiEMU-CoreKit/.github/workflows/core-ci.yml@75a344142dff795d7978b09b820eb8bed7922f78
+    with:
+      corekit-rev: 75a344142dff795d7978b09b820eb8bed7922f78
+      candidate-only: true
+      platform-setup: true
+      runner: ${{ inputs.linux && 'ubuntu-24.04' || 'windows-2022' }}
+      target: ${{ inputs.linux && 'x86_64-unknown-linux-gnu' || 'x86_64-pc-windows-msvc' }}
+      mode: standalone
+      plugin-id: ai5-sdl2
+      producer: shinki-ai5-sdl2-producer

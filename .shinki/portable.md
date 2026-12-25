@@ -26,8 +26,8 @@ build lock for compilation. From the repo root run
     python .shinki/portable.py web --prefix PATH_TO_WASM_STATIC_PREFIX
 
 The script embeds fonts under /fonts, builds the original upstream sources
-and outputs the Manager web adapter plus a stored-entry ZIP only after a
-successful link and a real Wasm ABI query. Output currently unverified.
+and checks the linked Web adapter with a Wasm ABI query. No release ZIP
+is generated. Output currently unverified.
 A separate MEMFS check, without a VM, uses
 
     emcc web/fs-check.c "$EMSDK/upstream/emscripten/system/lib/compiler-rt/stack_ops.S" -O1 -nostdlib -L.local/emcache/sysroot/lib/wasm32-emscripten -lstubs -lc -ldlmalloc -lnoexit -sERROR_ON_UNDEFINED_SYMBOLS=1 -sMODULARIZE=1 -sEXPORT_ES6=1 -sEXPORTED_RUNTIME_METHODS=FS -sFORCE_FILESYSTEM=1 -sENVIRONMENT=node --no-entry -o .local/fs-check.mjs

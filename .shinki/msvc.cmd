@@ -14,5 +14,3 @@ cl /nologo %FLAGS% .shinki\lease-check.cpp /Fo.local\lease-msvc.obj /Fe.local\le
 .local\lease-msvc.exe || exit /b 1
 dumpbin /headers /exports /dependents .local\msvc\shinki_emu_ai5_sdl2.dll > .local\owner-msvc.txt || exit /b 1
 python .shinki\stage-msvc.py || exit /b 1
-python .shinki\package.py .local/msvc x86_64-pc-windows-msvc shinki_emu_ai5_sdl2.dll || exit /b 1
-python .shinki\verify.py .local/msvc.zip || exit /b 1

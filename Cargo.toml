@@ -1,0 +1,13 @@
+[package]
+name = "shinki-ai5-sdl2-producer"
+version = "0.0.0"
+edition = "2021"
+license = "GPL-2.0-or-later"
+publish = false
+
+[lib]
+path = ".shinki/producer.rs"
+doctest = false
+
+[build-dependencies]
+serde_json = "1"

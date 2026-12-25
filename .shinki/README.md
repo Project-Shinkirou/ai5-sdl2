@@ -8,11 +8,31 @@ Manager 0.7.0 pin e1de471b7ae6c54a6c1e7fe1b9f1f27cec92d922 under
 .local/release/Source/FamilyApi/shinki-emu-abi/include for check.c.
 Both use ABI 4, 53484b4900040002. These are local developer builds.
 
+## CoreKit candidate CI
+
+Pull requests to `shinki` run the read-only Windows x64 ABI check.
+CoreKit `75a344142dff795d7978b09b820eb8bed7922f78` runs the locked
+Rust producer and resolves the DLL and license closure. It does not stage,
+upload or publish a package. The build-only Cargo version does not reserve
+a release sequence. The standalone DLL needs the separate game worker.
+
+For a local check, initialize submodules recursively and place that CoreKit
+checkout at `../corekit`. Use a Visual Studio x64 developer prompt with CMake,
+Ninja, Rust and Python 3.11 or later.
+
+```sh
+python .shinki/core-ci.py --target x86_64-pc-windows-msvc --mode standalone --out ../core-build-input
+```
+
+The manual Linux check also compiles the Meson worker with FFmpeg, libsndfile,
+SDL2 and SDL2_ttf. This checks compilation and the shared ABI owner.
+Executable placement, the worker runtime closure, font licensing and game
+acceptance remain separate release requirements.
+
 ## Integration
 
-The Manager must add ai5win as a family and recognize ai5win.ini before it
-can select plugin ai5-sdl2. Request that change from the coordinator along
-with producer, catalog, portal and distribution records. An unmodified 0.7.0
+Manager 0.8.1 recognizes ai5win. Producer registration and catalog approval
+are still separate. An unmodified 0.7.0
 headless invocation calls detect_game_directory and filters known families
 before loading a library. Empty directory returns SHINKI_EMU_GAME_ENGINE_UNRECOGNIZED.
 Do not use AI6WIN as an alias. Its probe requires a 0x110-byte ARC index
@@ -50,8 +70,7 @@ coordinator's exclusive file handle. No publish workflow is included.
 * Arch Linux x86_64 uses SDL2, SDL2_ttf, libpng, libsndfile and FFmpeg.
   Set PKG_CONFIG_PATH for a private SDL2_ttf prefix at .local/usr.
   Run bash .shinki/build.sh then bash .shinki/compile.sh and
-  python .shinki/stage-linux.py. Use python .shinki/package.py .local/linux
-  x86_64-unknown-linux-gnu libshinki_emu_ai5_sdl2.so.
+  python .shinki/stage-linux.py for a local development tree.
   Only SDL2_ttf is staged. Other dependencies use the build system's shared
   library versions including libavcodec.so.63. Preserve worker executable mode.
 * Windows uses MinGW GCC, Ninja, .local/ucrt64 with SDL2-compat, SDL3,
@@ -61,10 +80,10 @@ coordinator's exclusive file handle. No publish workflow is included.
   -I.local/Source/FamilyApi/shinki-emu-abi/include .shinki/core.cpp
   -o .local/win/shinki_emu_ai5_sdl2.dll. Run python .shinki/stage-win.py PREFIX
   with pefile installed. Stage SDL3 explicitly for SDL2-compat dynamic loading.
-  Retain the worker and its dependency tree in .local/win. The GNU host
+  Run `python .shinki/diagnostic.py .local/win x86_64-pc-windows-gnu shinki_emu_ai5_sdl2.dll` to inventory the worker and its dependency tree in .local/win. The GNU host
   ZIP is rejected by Manager. Run .shinki/msvc.cmd from the repository
   root to compile the Manager-facing DLL with Visual Studio x64 and
-  produce .local/msvc.zip. Run .shinki/ipc-check.cmd to check cross-process
+  populate the .local/msvc development tree. Run .shinki/ipc-check.cmd to check cross-process
   transport with the MinGW worker ABI. No GNU libraries link into the host.
 * check.c dynamically loads the candidate using the release header. Run it
   from this checkout with the library path. sdl-check.c links hooks.c and
