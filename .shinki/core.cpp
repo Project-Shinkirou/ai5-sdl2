@@ -52,7 +52,9 @@ static int describe(ShinkiEmuDescriptor *d, E *) {
   d->formats = &format;
   d->format_count = 1;
   d->behavior = [](B b, uint32_t v) {
-    return v == 1 && eq(b, "shinki.emu.cpu_surface") ? 0 : 1;
+    if (eq(b, "shinki.emu.caption_output") && v)
+      return v == 1 ? int(ShinkiEmuOK) : int(ShinkiEmuINCOMPATIBLE);
+    return int(shinki_cpu_behavior(b, v));
   };
   return 0;
 }

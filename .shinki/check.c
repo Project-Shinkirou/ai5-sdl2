@@ -23,6 +23,9 @@ int main(int argc, char **argv) {
   ShinkiEmuDescriptor d = {0};
   assert(!api->describe(&d, NULL) && d.header.version == 4);
   assert(!d.behavior(B("shinki.emu.cpu_surface"), 1));
+  assert(!d.behavior(B("shinki.emu.caption_output"), 1));
+  assert(d.behavior(B("shinki.emu.caption_output"), 2) == ShinkiEmuINCOMPATIBLE);
+  assert(d.behavior(B("shinki.emu.text_hook"), 1) == ShinkiEmuUNSUPPORTED);
   const void *ext = NULL;
   assert(!api->extension(B("shinki.emu.audio_output"), 1, &ext) && ext);
   assert(!api->extension(B("shinki.emu.cpu_frame"), 1, &ext) && ext);
