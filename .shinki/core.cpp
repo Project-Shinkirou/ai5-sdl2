@@ -160,7 +160,12 @@ struct Session {
                             (LPCWSTR)&probe, &mod) ||
         !GetModuleFileNameW(mod, path, 32768))
       throw 1;
-    auto exe = fs::path(path).parent_path() / L"ai5.exe";
+    auto root = fs::path(path).parent_path();
+    auto exe = root / L"Resources" / L"worker" / L"ai5.exe";
+    if (!fs::is_regular_file(exe))
+      exe = root / L"ai5.exe";
+    if (!fs::is_regular_file(exe))
+      throw 1;
     auto args =
         L"\"" + exe.wstring() + L"\" " + std::wstring(name.begin(), name.end());
     STARTUPINFOW si{};
@@ -185,7 +190,10 @@ struct Session {
     Dl_info info{};
     if (!dladdr((void *)&probe, &info))
       throw 1;
-    auto exe = fs::absolute(info.dli_fname).parent_path() / "ai5";
+    auto root = fs::absolute(info.dli_fname).parent_path();
+    auto exe = root / "Resources" / "ai5";
+    if (!fs::is_regular_file(exe))
+      exe = root / "ai5";
     if (access(exe.c_str(), X_OK))
       throw 1;
     child = fork();

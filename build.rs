@@ -15,10 +15,11 @@ fn main() {
     let root = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap());
     let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
     let build = out.join("build");
-    let include = root
-        .parent()
-        .unwrap()
-        .join("corekit/Source/FamilyApi/shinki-emu-abi/include");
+    println!("cargo:rerun-if-env-changed=SHINKI_COREKIT_ROOT");
+    let include = env::var_os("SHINKI_COREKIT_ROOT")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| root.parent().unwrap().join("corekit"))
+        .join("Source/FamilyApi/shinki-emu-abi/include");
     for path in [
         ".shinki",
         "src/main.c",
@@ -45,7 +46,25 @@ fn main() {
         env::consts::DLL_SUFFIX
     ));
     assert!(library.is_file());
+    println!("cargo:rerun-if-env-changed=SHINKI_AI5_WORKER");
+    println!("cargo:rerun-if-env-changed=CORE_ATTRIBUTION");
     let mut resources = Vec::new();
+    if target == "x86_64-pc-windows-msvc" {
+        if let Some(worker) = env::var_os("SHINKI_AI5_WORKER") {
+            let worker = PathBuf::from(worker)
+                .canonicalize()
+                .expect("worker staging directory");
+            for item in ["ai5.exe", "fonts", "SDL2.dll", "SDL2_ttf.dll"] {
+                assert!(worker.join(item).exists(), "missing worker asset {item}");
+            }
+            println!("cargo:rerun-if-changed={}", worker.display());
+            resources.push(serde_json::json!({"source":worker,"dest":"Resources/worker"}));
+        }
+        assert!(
+            env::var("CORE_ATTRIBUTION").unwrap_or_default().is_empty() || !resources.is_empty(),
+            "standalone releases require the complete worker"
+        );
+    }
     if target == "x86_64-unknown-linux-gnu" {
         for path in [
             "src",

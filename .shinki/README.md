@@ -113,3 +113,18 @@ The MSVC x64 DLL and separate GNU worker passed installation and selection
 with Manager candidate 8c79c44e. Linux built under WSL only. Android and
 Web have partial compilation evidence only. No game was tested. See
 [coverage.md](coverage.md) and [portable.md](portable.md) for details.
+
+## Worker-inclusive Windows acceptance
+
+A worker directory supplied through `SHINKI_AI5_WORKER` is staged at
+`Resources/worker` with the executable, codecs and fonts. Start with an empty
+worker directory, compile `ai5.exe`, then run `python .shinki/stage-win.py
+FFMPEG_PREFIX [ADDITIONAL_DLL_DIRECTORIES...]`. The helper reads actual PE
+imports and includes the dynamic SDL3 dependency for SDL2-compat. Inspect
+the closure before distributing any build. Set `SHINKI_COREKIT_ROOT` if
+the SDK is not in the sibling corekit directory.
+
+The local December check covered the ABI owner, frame leases, a worker
+startup without an IPC handle and 40 packaged resources including 30 DLLs.
+The Linux owner now also searches the worker location emitted by build.rs.
+The full dependency and font source review and portable builds are outstanding.
