@@ -88,6 +88,8 @@ fn main() {
         setup.arg("setup").arg(&worker).arg(&root).args([
             "-Dshinki=true",
             "--wrap-mode=nofallback",
+            "--prefix=/usr",
+            "--bindir=bin",
             "--buildtype=release",
         ]);
         if worker.join("build.ninja").is_file() {
@@ -98,7 +100,14 @@ fn main() {
             .args(["compile", "-C"])
             .arg(&worker)
             .args(["-j", "2", "ai5:executable"]));
-        resources.push(serde_json::json!({"source":worker.join("ai5"),"dest":"Resources/ai5"}));
+        // Meson rewrites build-tree RUNPATH entries only during installation.
+        let stage = out.join("installed");
+        run(Command::new("meson")
+            .args(["install", "--no-rebuild", "-C"])
+            .arg(&worker)
+            .arg("--destdir")
+            .arg(&stage));
+        resources.push(serde_json::json!({"source":stage.join("usr/bin/ai5"),"dest":"Resources/ai5"}));
         resources.push(serde_json::json!({"source":root.join("fonts"),"dest":"Resources/fonts"}));
     }
     let report = serde_json::json!({

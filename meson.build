@@ -137,4 +137,5 @@ executable('ai5', sources,
   link_args : static_link_args,
   include_directories : incdirs,
   win_subsystem : winsys,
+  install_rpath : (get_option('shinki') and host_machine.system() == 'linux') ? '$ORIGIN:$ORIGIN/..' : '',
   install : true)

@@ -7,7 +7,13 @@
   "prebuilt": "out",
   "license": "GPL-2.0-or-later",
   "licenses": [
-    "LICENSE"
+    "LICENSE",
+    "subprojects/libai5/LICENSE",
+    "subprojects/libai5/nulib/LICENSE",
+    "fonts/DotGothic16-Regular.license",
+    "fonts/Kosugi-Regular.license",
+    "fonts/NotoSansJP-Thin.license",
+    "fonts/wine_tahoma.license"
   ],
   "settings": [],
   "userFiles": [

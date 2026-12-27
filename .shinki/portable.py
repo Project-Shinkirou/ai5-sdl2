@@ -30,7 +30,7 @@ player=[Path(f) for f in re.findall("'(src/[^']+\\.c)'",Path("meson.build").read
 player.append(Path('.shinki/hooks.c'))
 if web:
     cc,cxx="emcc","em++"
-    options=['-fwasm-exceptions']
+    options=['-fexceptions']
     player.append(Path('web/fiber.c'))
 else:
     ndk=Path(os.environ['ANDROID_NDK_HOME'])/'toolchains/llvm/prebuilt/windows-x86_64/bin'
@@ -83,4 +83,4 @@ out.mkdir(exist_ok=True)
 (out/'core.js').write_bytes(payload['bindings.js'])
 (out/'core_bg.wasm').write_bytes(payload['shinki_emu_core.wasm'])
 run('node','--input-type=module','-e',
-    "import fs from 'node:fs';const m=await import('data:text/javascript;base64,'+fs.readFileSync('web/out/core.js').toString('base64'));const e=await m.default({module_or_path:fs.readFileSync('web/out/core_bg.wasm')});const p=e.malloc(4);if(e.shinki_emu_query(4,p)||!new DataView(m.instance().HEAPU8.buffer).getUint32(p,true))throw Error('query');e.free(p)")
+    "import fs from 'node:fs';const m=await import('./web/out/core.js');const e=await m.default({module_or_path:fs.readFileSync('web/out/core_bg.wasm')});const p=e.malloc(4);if(e.shinki_emu_query(4,p)||!new DataView(m.instance().HEAPU8.buffer).getUint32(p,true))throw Error('query');e.free(p)")
