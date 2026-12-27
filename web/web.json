@@ -13,7 +13,15 @@
     "fonts/DotGothic16-Regular.license",
     "fonts/Kosugi-Regular.license",
     "fonts/NotoSansJP-Thin.license",
-    "fonts/wine_tahoma.license"
+    "fonts/wine_tahoma.license",
+    "web/notices/ffmpeg-LGPL.txt",
+    "web/notices/freetype.txt",
+    "web/notices/harfbuzz.txt",
+    "web/notices/libpng.txt",
+    "web/notices/sdl2.txt",
+    "web/notices/sdl2_ttf.txt",
+    "web/notices/sndfile-LGPL.txt",
+    "web/notices/zlib.txt"
   ],
   "settings": [],
   "userFiles": [

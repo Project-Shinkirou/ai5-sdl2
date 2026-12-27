@@ -12,6 +12,11 @@
 #include <thread>
 #ifndef _WIN32
 #include <dlfcn.h>
+#if defined(__linux__) && !defined(__ANDROID__)
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#endif
 #include <signal.h>
 #include <sys/wait.h>
 #define EXPORT extern "C" __attribute__((visibility("default")))
@@ -194,6 +199,26 @@ struct Session {
     auto exe = root / "Resources" / "ai5";
     if (!fs::is_regular_file(exe))
       exe = root / "ai5";
+#if defined(__linux__) && !defined(__ANDROID__)
+    // Older Manager builds unpack verified resources without the ZIP mode.
+    // Only restore owner execute on our installed, single-link private worker.
+    if (exe == root / "Resources" / "ai5" && access(exe.c_str(), X_OK)) {
+      int dirfd = open((root / "Resources").c_str(), O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+      if (dirfd < 0)
+        throw 1;
+      int fd = openat(dirfd, "ai5", O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK);
+      close(dirfd);
+      if (fd < 0)
+        throw 1;
+      struct stat st{};
+      bool ok = !fstat(fd, &st) && S_ISREG(st.st_mode) && st.st_uid == geteuid() &&
+                st.st_nlink == 1 && !(st.st_mode & (S_ISUID | S_ISGID | S_IWGRP | S_IWOTH)) &&
+                !fchmod(fd, S_IRUSR | S_IWUSR | S_IXUSR);
+      close(fd);
+      if (!ok)
+        throw 1;
+    }
+#endif
     if (access(exe.c_str(), X_OK))
       throw 1;
     child = fork();

@@ -100,6 +100,23 @@ fn main() {
             .args(["compile", "-C"])
             .arg(&worker)
             .args(["-j", "2", "ai5:executable"]));
+        println!("cargo:rerun-if-env-changed=SHINKI_AI5_LINUX_INPUTS");
+        let inputs = out.join("native-inputs.json");
+        if let Some(path) = env::var_os("SHINKI_AI5_LINUX_INPUTS") {
+            let path = PathBuf::from(path).canonicalize().unwrap();
+            println!("cargo:rerun-if-changed={}", path.display());
+            let descriptor: serde_json::Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
+            for entry in descriptor["runtime"].as_array().expect("Linux runtime candidates") {
+                println!("cargo:rerun-if-changed={}", entry.as_str().unwrap());
+            }
+            fs::write(inputs, serde_json::to_vec(&descriptor).unwrap()).unwrap();
+        } else {
+            assert!(env::var("CORE_ATTRIBUTION").unwrap_or_default().is_empty(),
+                    "Linux releases need the reviewed private runtime and notices");
+            if inputs.exists() {
+                fs::remove_file(inputs).unwrap();
+            }
+        }
         // Meson rewrites build-tree RUNPATH entries only during installation.
         let stage = out.join("installed");
         run(Command::new("meson")
