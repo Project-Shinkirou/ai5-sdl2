@@ -1,0 +1,10 @@
+{
+  "adapter_branch": "shinki",
+  "release_sequence": 1,
+  "upstream_identity": {
+    "repo": "https://github.com/nunuhara/ai5-sdl2",
+    "ref_kind": "branch",
+    "ref_name": "master",
+    "commit": "5530d045a24b7d53ef9c97626420a3bc595b0efd"
+  }
+}

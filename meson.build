@@ -6,7 +6,7 @@ static_libs = false
 static_link_args = []
 embed_fonts = false
 no_embed_noto = false
-if host_machine.system() == 'windows'
+if host_machine.system() == 'windows' and not get_option('shinki')
   static_libs = true
   static_link_args = ['-static', '-lstdc++']
   embed_fonts = true
@@ -21,6 +21,11 @@ avcodec = dependency('libavcodec', required: false, static : static_libs)
 avformat = dependency('libavformat', required: false, static : static_libs)
 avutil = dependency('libavutil', required: false, static : static_libs)
 swscale = dependency('libswscale', required: false, static : static_libs)
+
+# Bundled libraries request static imports on Windows. Use the worker's private DLLs.
+if host_machine.system() == 'windows' and get_option('shinki')
+  meson.override_dependency('libpng', dependency('libpng', static : false), static : true)
+endif
 
 libai5_proj = subproject('libai5')
 libai5_dep = libai5_proj.get_variable('libai5_dep')
