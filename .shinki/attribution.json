@@ -1,6 +1,6 @@
 {
   "adapter_branch": "shinki",
-  "release_sequence": 1,
+  "release_sequence": 2,
   "upstream_identity": {
     "repo": "https://github.com/nunuhara/ai5-sdl2",
     "ref_kind": "branch",
