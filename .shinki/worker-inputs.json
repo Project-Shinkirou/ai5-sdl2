@@ -1,0 +1,23 @@
+{
+  "repo": "Project-Shinkirou/ai5-sdl2",
+  "upstream_commit": "5530d045a24b7d53ef9c97626420a3bc595b0efd",
+  "producer_commit": "f1f92d9fc209452e92ae07f0fe671bb2e98274f9",
+  "adapter_web_sha256": "60340dccf696cc1e30036d1ae8dfce2224b67d408bca39678b4146d34c4754e1",
+  "assets": {
+    "x86_64-pc-windows-msvc": {
+      "release": "1.5.0-shinki-1",
+      "name": "shinki-emu-core-ai5-sdl2-branch-master-93f079b91ac8a509dd240c4962559189838fcba5e741fa6b407f91b67e32e88f-windows-x86_64.zip",
+      "sha256": "b23972309436b9508337c3d831e3776ac2539337e4e53512d492f8df176a9748"
+    },
+    "x86_64-unknown-linux-gnu": {
+      "release": "1.5.0-shinki-1",
+      "name": "shinki-emu-core-ai5-sdl2-branch-master-93f079b91ac8a509dd240c4962559189838fcba5e741fa6b407f91b67e32e88f-linux-x86_64.zip",
+      "sha256": "2205ae2a4d7f19acc59e3d6acf92bc70f63102cf617c538aa453e9c24dcffd98"
+    },
+    "wasm32-unknown-emscripten": {
+      "release": "1.5.0-shinki-1",
+      "name": "shinki-emu-core-ai5-sdl2-branch-master-93f079b91ac8a509dd240c4962559189838fcba5e741fa6b407f91b67e32e88f-web-wasm32.zip",
+      "sha256": "a9f8b96f2480736aad9d7ae605e6ea1314f47fc58d69b9db2b91f1373be27bfb"
+    }
+  }
+}

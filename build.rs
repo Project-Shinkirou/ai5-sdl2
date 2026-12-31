@@ -76,30 +76,45 @@ fn main() {
         ] {
             println!("cargo:rerun-if-changed={path}");
         }
-        let worker = out.join("worker");
-        run(Command::new("pkg-config").args([
-            "--exists",
-            "libavcodec",
-            "libavformat",
-            "libavutil",
-            "libswscale",
-        ]));
-        let mut setup = Command::new("meson");
-        setup.arg("setup").arg(&worker).arg(&root).args([
-            "-Dshinki=true",
-            "--wrap-mode=nofallback",
-            "--prefix=/usr",
-            "--bindir=bin",
-            "--buildtype=release",
-        ]);
-        if worker.join("build.ninja").is_file() {
-            setup.arg("--reconfigure");
-        }
-        run(&mut setup);
-        run(Command::new("meson")
-            .args(["compile", "-C"])
-            .arg(&worker)
-            .args(["-j", "2", "ai5:executable"]));
+        println!("cargo:rerun-if-env-changed=SHINKI_AI5_LINUX_WORKER");
+        let worker_executable = if let Some(path) = env::var_os("SHINKI_AI5_LINUX_WORKER") {
+            let worker = PathBuf::from(path).canonicalize().expect("prebuilt Linux worker");
+            println!("cargo:rerun-if-changed={}", worker.display());
+            worker
+        } else {
+            let worker = out.join("worker");
+            run(Command::new("pkg-config").args([
+                "--exists",
+                "libavcodec",
+                "libavformat",
+                "libavutil",
+                "libswscale",
+            ]));
+            let mut setup = Command::new("meson");
+            setup.arg("setup").arg(&worker).arg(&root).args([
+                "-Dshinki=true",
+                "--wrap-mode=nofallback",
+                "--prefix=/usr",
+                "--bindir=bin",
+                "--buildtype=release",
+            ]);
+            if worker.join("build.ninja").is_file() {
+                setup.arg("--reconfigure");
+            }
+            run(&mut setup);
+            run(Command::new("meson")
+                .args(["compile", "-C"])
+                .arg(&worker)
+                .args(["-j", "2", "ai5:executable"]));
+            // Meson rewrites build-tree RUNPATH entries only during installation.
+            let stage = out.join("installed");
+            run(Command::new("meson")
+                .args(["install", "--no-rebuild", "-C"])
+                .arg(&worker)
+                .arg("--destdir")
+                .arg(&stage));
+            stage.join("usr/bin/ai5")
+        };
         println!("cargo:rerun-if-env-changed=SHINKI_AI5_LINUX_INPUTS");
         let inputs = out.join("native-inputs.json");
         if let Some(path) = env::var_os("SHINKI_AI5_LINUX_INPUTS") {
@@ -117,14 +132,7 @@ fn main() {
                 fs::remove_file(inputs).unwrap();
             }
         }
-        // Meson rewrites build-tree RUNPATH entries only during installation.
-        let stage = out.join("installed");
-        run(Command::new("meson")
-            .args(["install", "--no-rebuild", "-C"])
-            .arg(&worker)
-            .arg("--destdir")
-            .arg(&stage));
-        resources.push(serde_json::json!({"source":stage.join("usr/bin/ai5"),"dest":"Resources/ai5"}));
+        resources.push(serde_json::json!({"source":worker_executable,"dest":"Resources/ai5"}));
         resources.push(serde_json::json!({"source":root.join("fonts"),"dest":"Resources/fonts"}));
     }
     let report = serde_json::json!({
